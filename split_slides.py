@@ -54,6 +54,12 @@ def extract_babel_inner(html: str) -> tuple[str, int, int]:
     return html[a:b], a, b
 
 
+def babel_preamble_through_tweaks(full_babel: str) -> str:
+    """TWEAKS + blank lines before first slide; required by App() (useTweaks(TWEAKS))."""
+    idx_title = full_babel.index("/* ——— Title Slide ——— */")
+    return full_babel[:idx_title].rstrip()
+
+
 def build_babel_intro(full_babel: str) -> str:
     idx_spin = full_babel.index("/* ——— Spin the Wheel Slide ——— */")
     idx_app = full_babel.index("/* ——— App ——— */")
@@ -74,6 +80,7 @@ def build_babel_intro(full_babel: str) -> str:
 
 
 def build_babel_wheel(full_babel: str) -> str:
+    preamble = babel_preamble_through_tweaks(full_babel)
     idx_spin = full_babel.index("/* ——— Spin the Wheel Slide ——— */")
     idx_final = full_babel.index("/* ——— Final Slide ——— */")
     idx_app = full_babel.index("/* ——— App ——— */")
@@ -99,10 +106,11 @@ def build_babel_wheel(full_babel: str) -> str:
         "",
         1,
     )
-    return core + "\n\n" + app
+    return preamble + "\n\n" + core + "\n\n" + app
 
 
 def build_babel_outro(full_babel: str) -> str:
+    preamble = babel_preamble_through_tweaks(full_babel)
     idx_final = full_babel.index("/* ——— Final Slide ——— */")
     idx_app = full_babel.index("/* ——— App ——— */")
     core = full_babel[idx_final:idx_app].rstrip()
@@ -132,7 +140,7 @@ def build_babel_outro(full_babel: str) -> str:
         "",
         1,
     )
-    return core + "\n\n" + app
+    return preamble + "\n\n" + core + "\n\n" + app
 
 
 def splice_babel(html: str, new_inner: str) -> str:
